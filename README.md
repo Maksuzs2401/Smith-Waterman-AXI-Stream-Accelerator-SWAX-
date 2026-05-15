@@ -4,6 +4,19 @@ A 16×16 systolic array accelerator for local DNA sequence alignment, implementi
 
 > Built by adapting the systolic topology from my [2D Systolic Array TPU](https://github.com/Maksuzs2401/2D-Systolic-Array-TPU)
 
+---
+
+## Table of Contents
+- [Performance & Implementation](#performance--implementation)
+  - [Latency Breakdown](#latency-breakdown)
+  - [Throughput (GCUPS)](#throughput-gcups)
+  - [Resource Utilization](#resource-utilization)
+- [Theory](#theory)
+  - [Example](#example)
+- [Architecture](#architecture)
+  - [Design Decisions](#design-decisions)
+  - [Module Breakdown](#module-breakdown)
+
 ## Performance & Implementation:
 F_clk = 100 MHz
 **Device:** Xilinx Artix UltraScale+ `xcau15p-ffvb676-2-e` 
