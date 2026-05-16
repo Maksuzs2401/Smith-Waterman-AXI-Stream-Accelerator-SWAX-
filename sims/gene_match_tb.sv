@@ -9,12 +9,12 @@ module gene_match_tb;
     localparam saxis_data_width = 64;
     localparam maxis_data_width = 128;
 
-    // ─ Clock & Reset ─
+    // - Clock & Reset -
     logic clk = 0;
     logic rst_n;
     always #(CLK/2) clk = ~clk;
 
-    // ── AXI-Stream DUT signals ──
+    // - AXI-Stream DUT signals -
     logic                              s_axis_tvalid;
     logic [saxis_data_width-1:0]       s_axis_tdata;
     logic                              s_axis_tlast;
@@ -30,7 +30,7 @@ module gene_match_tb;
     logic [$clog2(N)-1:0]              max_col;
     logic                              score_valid;
 
-    // ─ DUT Instantiation ─
+    // - DUT Instantiation -
     axi_wrapp #(
         .N(N),
         .saxis_data_width(saxis_data_width),
@@ -52,7 +52,7 @@ module gene_match_tb;
         .score_valid(score_valid)
     );
 
-    // ─ DNA encoding ─
+    // - DNA encoding -
     localparam logic [1:0] A = 2'b00, C = 2'b01, G = 2'b10, T = 2'b11;
 
     function automatic logic [1:0] char_to_base(input byte c);
@@ -83,10 +83,10 @@ module gene_match_tb;
         endcase
     endfunction
 
-    // ─ Storage for test parameters ─
+    // - Storage for test parameters -
     integer pass_count, fail_count;
 
-    // ─ Capturing serialized output ─
+    // - Capturing serialized output -
     logic signed [`score_width-1:0] captured [0:N-1][0:N-1];
     integer cap_row;
 
@@ -100,7 +100,7 @@ module gene_match_tb;
         integer q_len, r_len, i;
         logic [1:0] base_val;
 
-        // ─ Pipeline Flush: Prevent ghost scores between runs ─
+        // - Pipeline Flush: Prevent ghost scores between runs -
         rst_n = 0;
         repeat(2) @(posedge clk);
         rst_n = 1;
@@ -116,7 +116,7 @@ module gene_match_tb;
         $display("  Query (%0d):  %s", q_len, q_str);
         $display("  Ref   (%0d):  %s", r_len, r_str);
 
-        // ─ Pack AXI Data Bus ─
+        // - Pack AXI Data Bus -
         s_axis_tdata = '0;
         
         // Lower 32 bits: Query
@@ -131,7 +131,7 @@ module gene_match_tb;
             s_axis_tdata[32 + i*2 +: 2] = base_val;
         end
 
-        // ─ AXI Handshake: Sending Data ─
+        // - AXI Handshake: Sending Data -
         s_axis_tvalid = 1;
         s_axis_tlast  = 1;
         
@@ -142,7 +142,7 @@ module gene_match_tb;
         s_axis_tvalid = 0;
         s_axis_tlast  = 0;
 
-        // ─ Waiting for alignment score ─
+        // - Waiting for alignment score -
         wait(score_valid);
         @(posedge clk); #1;
 
@@ -150,7 +150,7 @@ module gene_match_tb;
         $display("  Alignment score = %0d", max_score);
         $display("  Position        = (%0d, %0d)", max_row, max_col);
 
-        // ─ Checking expected score ─
+        // - Checking expected score -
         if (exp_score >= 0) begin
             if (max_score == exp_score) begin
                 $display("  Result: PASS (expected %0d)", exp_score);
@@ -161,7 +161,7 @@ module gene_match_tb;
             end
         end
 
-        // ─ AXI Handshake: Capturing Matrix from PISO ─
+        // - AXI Handshake: Capturing Matrix from PISO -
         m_axis_tready = 1;
         cap_row   = 0;
         while (cap_row < N) begin
@@ -177,7 +177,7 @@ module gene_match_tb;
         end
         m_axis_tready = 0;
 
-        // ─ Printing H matrix ─
+        // - Printing H matrix -
         if (print_matrix) begin
             $display("");
             $display("  H-matrix (%0d x %0d):", q_len, r_len);
@@ -195,7 +195,7 @@ module gene_match_tb;
             end
         end
 
-        // ─ Printing traceback path (from max position back to 0) ─
+        // - Printing traceback path (from max position back to 0) -
         if (print_matrix) begin
             $display("");
             $write("  Traceback: (%0d,%0d)", max_row, max_col);
@@ -256,35 +256,35 @@ module gene_match_tb;
         $display("Scores: match=%0d  mismatch=%0d  gap=%0d", `match, `mismatch, `gap);
 
         $display("");
-        $display("─ Test 1: Perfect match ─");
+        $display("- Test 1: Perfect match -");
         run_alignment("ACGT", "ACGT", 8, 1);
 
         $display("");
-        $display("─ Test 2: Single mismatch ─");
+        $display("- Test 2: Single mismatch -");
         run_alignment("ACGT", "ACAT", 5, 1);
 
         $display("");
-        $display("─ Test 3: No match ─");
+        $display("- Test 3: No match -");
         run_alignment("AAAA", "TTTT", 0, 1);
 
         $display("");
-        $display("─ Test 4: Local alignment (ACG embedded) ─");
+        $display("- Test 4: Local alignment (ACG embedded) -");
         run_alignment("TTACGTTT", "GGACGGGG", 6, 1);
 
         $display("");
-        $display("─ Test 5: 8-base perfect match ─");
+        $display("- Test 5: 8-base perfect match -");
         run_alignment("ACGTACGT", "ACGTACGT", 16, 1);
 
         $display("");
-        $display("─ Test 6: Gap alignment ─");
+        $display("- Test 6: Gap alignment -");
         run_alignment("ACGT", "ACAGT", -1, 1);
 
         $display("");
-        $display("─ Test 7: Full 16-base match ─");
+        $display("- Test 7: Full 16-base match -");
         run_alignment("ACGTACGTACGTACGT", "ACGTACGTACGTACGT", 32, 0);
 
         $display("");
-        $display("─ Test 8: Back-to-back ─");
+        $display("- Test 8: Back-to-back -");
         run_alignment("GGCC", "GGCC", 8, 0);
         run_alignment("AATT", "AATT", 8, 0);
 
