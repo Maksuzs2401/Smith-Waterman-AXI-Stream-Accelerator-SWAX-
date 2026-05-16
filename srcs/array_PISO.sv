@@ -10,8 +10,6 @@ module array_PISO #(parameter N=`N)(
     output logic signed [`score_width-1:0]   out_data[0:N-1],
     output logic                             out_last,
     output logic                             out_valid
-    
-
     );
     
     logic [$clog2(N)-1:0] row_cnt;
