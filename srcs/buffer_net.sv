@@ -16,14 +16,14 @@ module buffer_net #(parameter N = `N)(
     output logic                          ready
 );
 
-    // ── 1-D sequence storage instead of 2-D matrix ──
+    // - 1-D sequence storage instead of 2-D matrix -
     logic [`data_width-1:0] q_reg [0:N-1];
     logic                   q_loaded;
 
     logic [`data_width-1:0] r_reg [0:N-1];
     logic                   r_loaded;
 
-    // ── Staggered activation control ──
+    // - Staggered activation control -
     logic [$clog2(N)-1:0]   k          [0:N-1];
     logic                   row_active [0:N-1];
     logic [$clog2(N):0]     start_cnt;
@@ -32,7 +32,7 @@ module buffer_net #(parameter N = `N)(
 
     assign ready = !q_loaded;
 
-    // ── Loading query sequence, one pulse loads all N bases ──
+    // - Loading query sequence, one pulse loads all N bases -
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             q_loaded <= 1'b0;
@@ -47,7 +47,7 @@ module buffer_net #(parameter N = `N)(
         end
     end
 
-    // ── Loading reference sequence ──
+    //- Loading reference sequence -
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             r_loaded <= 1'b0;
@@ -62,7 +62,7 @@ module buffer_net #(parameter N = `N)(
         end
     end
 
-    // ── staggered row activation + done detection ──
+    // - staggered row activation + done detection -
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             start_cnt       <= '0;
@@ -109,7 +109,7 @@ module buffer_net #(parameter N = `N)(
             load <= 1'b0;
     end
 
-    // ── Feed constant base instead of cycling through matrix row ──
+    // - Feeding constant base instead of cycling through matrix row -
     always_ff @(posedge clk) begin
         for (int i = 0; i < N; i++) begin
             a_row[i]     <= row_active[i] ? q_reg[i] : '0;   
