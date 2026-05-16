@@ -298,7 +298,7 @@ module gene_match_tb;
         $finish;
     end
 
-    // ─ Timeout guard ─
+    // Timeout guard
     initial begin
         #500000;
         $display("TIMEOUT at %0t", $time);
