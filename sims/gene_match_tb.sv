@@ -9,7 +9,7 @@ module gene_match_tb;
     localparam saxis_data_width = 64;
     localparam maxis_data_width = 128;
 
-    // ── Clock & reset ──
+    // ─ Clock & Reset ─
     logic clk = 0;
     logic rst_n;
     always #(CLK/2) clk = ~clk;
@@ -90,7 +90,7 @@ module gene_match_tb;
     logic signed [`score_width-1:0] captured [0:N-1][0:N-1];
     integer cap_row;
 
-    // TASK: loading sequences and running one alignment
+    // Task: loading sequences and running one alignment
     task automatic run_alignment(
         input string q_str,
         input string r_str,
@@ -100,7 +100,7 @@ module gene_match_tb;
         integer q_len, r_len, i;
         logic [1:0] base_val;
 
-        // ─ FLUSH PIPELINE: Prevent ghost scores between runs ─
+        // ─ Pipeline Flush: Prevent ghost scores between runs ─
         rst_n = 0;
         repeat(2) @(posedge clk);
         rst_n = 1;
