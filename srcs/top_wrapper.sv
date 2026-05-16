@@ -12,7 +12,7 @@ module top_wrapper #(parameter N = `N)(
     output logic                           result_valid,
     output logic                           result_last,
     output logic                           in_ready,
-    // ── ADDED: alignment score shortcut ──
+
     output logic signed [`score_width-1:0] max_score,
     output logic [$clog2(N)-1:0]           max_row,
     output logic [$clog2(N)-1:0]           max_col,
