@@ -1,17 +1,15 @@
 `timescale 1ns / 1ps
 `include "config.vh"
 
-// direction_t typedef lives in comp_unit.sv — no redefinition needed here
-
 module comp_unit_tb;
 
-    // ── Clock & reset ──
+    // ─ Clock & reset ─
     localparam CLK_PERIOD = 10;
     logic clk = 0;
     logic rst_n;
     always #(CLK_PERIOD/2) clk = ~clk;
 
-    // ── DUT signals ──
+    // ─ DUT signals ─
     logic        [`data_width-1:0]  a_in, b_in;
     logic signed [`score_width-1:0] h_left_in, h_top_in, h_diag_in;
     logic signed [`score_width-1:0] score_out;
@@ -21,7 +19,7 @@ module comp_unit_tb;
     logic                           valid_in;
     logic                           valid_out;
 
-    // ── DUT ──
+    // ─ DUT ─
     comp_unit dut (
         .clk        (clk),
         .rst_n      (rst_n),
@@ -39,7 +37,7 @@ module comp_unit_tb;
         .valid_out  (valid_out)
     );
 
-    // ── DNA base encoding ──
+    // ─ DNA base encoding ─
     localparam logic [1:0] A = 2'b00,
                            C = 2'b01,
                            G = 2'b10,
@@ -63,18 +61,18 @@ module comp_unit_tb;
         endcase
     endfunction
 
-    // ── Scorekeeping ──
+    // ─ Scorekeeping ─
     int test_num;
     int pass_count;
     int fail_count;
 
-    // ── Loop / scratch variables (module scope for simulator compat) ──
+    // ─ Loop / scratch variables (module scope for simulator compat) ─
     integer i, j;
     int pt_pass, pt_fail;
     int dp_pass, dp_fail;
     logic signed [`score_width-1:0] saved_score;
 
-    // ── Apply inputs and check after 1 clock ──
+    // ─ Apply inputs and check after 1 clock ─
     task automatic apply_and_check(
         input logic [1:0]              t_a_in,
         input logic [1:0]              t_b_in,
@@ -95,7 +93,7 @@ module comp_unit_tb;
         h_diag_in = t_h_diag;
 
         @(posedge clk);   // inputs sampled
-        @(posedge clk);   // outputs available (1-cycle register delay)
+        @(posedge clk);  
         #1;               // small delta for output settle
 
         // Check score
@@ -113,7 +111,7 @@ module comp_unit_tb;
             pass_count = pass_count + 1;
         end
 
-        // Always check passthrough values
+        // Checking passthrough values
         if (a_pass !== t_a_in || b_pass !== t_b_in) begin
             $display("  *** PASSTHROUGH FAIL: a_pass=%b (exp %b)  b_pass=%b (exp %b)",
                 a_pass, t_a_in, b_pass, t_b_in);
@@ -121,12 +119,12 @@ module comp_unit_tb;
         end
     endtask
 
-    // ── Main test sequence ──
+    // ─ Main test sequence ─
     initial begin
         $dumpfile("comp_unit_tb.vcd");
         $dumpvars(0, comp_unit_tb);
 
-        // ── Reset ──
+        // ─ Reset ─
         test_num   = 0;
         pass_count = 0;
         fail_count = 0;
@@ -140,16 +138,14 @@ module comp_unit_tb;
         repeat (3) @(posedge clk);
 
         $display("");
-        $display("      comp_unit  Standalone Testbench                   ║");
-        $display("       match=%0d  mismatch=%0d  gap=%0d                      ║", `match, `mismatch, `gap);
+        $display("comp_unit  Standalone Testbench");
+        $display("match=%0d  mismatch=%0d  gap=%0d", `match, `mismatch, `gap);
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 1:  Reset validation
-        // ════════════════════════════════════════════
         $display(" Group 1: Reset behaviour ");
 
-        // Check outputs while STILL in reset (rst_n = 0)
+        // Checking outputs while STILL in reset (rst_n = 0)
         #1;
         if (score_out !== 0 || ptr_out !== ptr_stp) begin
             $display("FAIL  Reset held: score=%0d ptr=%s (expected 0, STOP)", score_out, ptr_str(ptr_out));
@@ -160,13 +156,13 @@ module comp_unit_tb;
         end
 
         rst_n = 1;
-        valid_in = 1;       // ← enable computation after reset
+        valid_in = 1;       // enabling computation after reset
         @(posedge clk);
 
         // Mid-operation reset
         a_in = A; b_in = A; h_diag_in = 10; h_top_in = 0; h_left_in = 0;
         @(posedge clk);
-        rst_n = 0;           // assert reset
+        rst_n = 0;           // asserting reset
         valid_in = 0;
         @(posedge clk);
         #1;
@@ -178,29 +174,27 @@ module comp_unit_tb;
             pass_count = pass_count + 1;
         end
         rst_n = 1;
-        valid_in = 1;       //  re-enable after reset
+        valid_in = 1;       //  re-enabling after reset
         @(posedge clk);
 
         $display("");
 
-        // ════════════════════════════════════════════
-        // GROUP 2:  Zero clamping (all paths ≤ 0 → H=0)
-        // ════════════════════════════════════════════
+        // GROUP 2:  Zero clamping (all paths ≤ 0 -> H=0)
         $display(" Group 2: Zero clamping ");
 
-        // All neighbours = 0, mismatch → diag=-1, up=-1, left=-1 → 0
+        // All neighbours = 0, mismatch -> diag=-1, up=-1, left=-1 → 0
         apply_and_check(A, C, 0, 0, 0,  0, ptr_stp,
             "All zero + mismatch  clamp to 0");
 
-        // All neighbours = 0, match → diag=0+2=2 > 0 → 2
+        // All neighbours = 0, match -> diag=0+2=2 > 0 -> 2
         apply_and_check(A, A, 0, 0, 0,  2, ptr_diag,
             "All zero + match  diag wins (2)");
 
-        // Negative neighbours, mismatch → all paths negative
+        // Negative neighbours, mismatch -> all paths negative
         apply_and_check(G, T, -3, -3, -3,  0, ptr_stp,
             "All negative + mismatch  clamp to 0");
 
-        // Negative neighbours, match → diag=-3+2=-1 < 0 → clamp
+        // Negative neighbours, match -> diag=-3+2=-1 < 0 -> clamp
         apply_and_check(T, T, -3, -3, -3,  0, ptr_stp,
             "All negative + match still clamp to 0");
 
@@ -211,12 +205,12 @@ module comp_unit_tb;
         // ════════════════════════════════════════════
         $display(" Group 3: Diagonal path ");
 
-        // Match: diag=10+2=12, up=0-1=-1, left=0-1=-1 → diag
+        // Match: diag=10+2=12, up=0-1=-1, left=0-1=-1 -> diag
         apply_and_check(G, G, 0, 0, 10,  12, ptr_diag,
             "Strong diag match");
 
         // Match with all paths positive, diag still highest
-        // diag=8+2=10, up=5-1=4, left=3-1=2 → diag
+        // diag=8+2=10, up=5-1=4, left=3-1=2 -> diag
         apply_and_check(C, C, 3, 5, 8,  10, ptr_diag,
             "Diag wins over positive up and left");
 
@@ -226,64 +220,58 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 4:  Up path dominance
-        // ════════════════════════════════════════════
         $display(" Group 4: Up (deletion) path ");
 
-        // Mismatch: diag=0-1=-1, up=10-1=9, left=0-1=-1 → up
+        // Mismatch: diag=0-1=-1, up=10-1=9, left=0-1=-1 -> up
         apply_and_check(A, C, 0, 10, 0,  9, ptr_up,
             "Up wins clearly");
 
-        // diag=2+2=4, up=8-1=7, left=0-1=-1 → up
+        // diag=2+2=4, up=8-1=7, left=0-1=-1 -> up
         apply_and_check(T, T, 0, 8, 2,  7, ptr_up,
             "Up beats diag match");
 
-        // diag=3-1=2, up=6-1=5, left=4-1=3 → up
+        // diag=3-1=2, up=6-1=5, left=4-1=3 -> up
         apply_and_check(A, G, 4, 6, 3,  5, ptr_up,
             "Up beats both diag mismatch and left");
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 5:  Left path dominance
-        // ════════════════════════════════════════════
         $display(" Group 5: Left (insertion) path ");
 
-        // Mismatch: diag=0-1=-1, up=0-1=-1, left=10-1=9 → left
+        // Mismatch: diag=0-1=-1, up=0-1=-1, left=10-1=9 -> left
         apply_and_check(G, A, 10, 0, 0,  9, ptr_left,
             "Left wins clearly");
 
-        // diag=2+2=4, up=2-1=1, left=8-1=7 → left
+        // diag=2+2=4, up=2-1=1, left=8-1=7 -> left
         apply_and_check(C, C, 8, 2, 2,  7, ptr_left,
             "Left beats diag match and up");
 
-        // diag=1-1=0, up=1-1=0, left=3-1=2 → left
+        // diag=1-1=0, up=1-1=0, left=3-1=2 -> left
         apply_and_check(A, T, 3, 1, 1,  2, ptr_left,
             "Left wins, others at boundary");
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 6:  Tie-breaking (priority: diag > up > left)
-        // ════════════════════════════════════════════
         $display(" Group 6: Tie-breaking priority ");
 
-        // Three-way tie: match diag=3+2=5, up=6-1=5, left=6-1=5 → diag wins
+        // Three-way tie: match diag=3+2=5, up=6-1=5, left=6-1=5 -> diag wins
         apply_and_check(A, A, 6, 6, 3,  5, ptr_diag,
-            "3-way tie  diag wins");
+            "3-way tie,  diag wins");
 
-        // Two-way tie up=left: diag=0-1=-1, up=6-1=5, left=6-1=5 → up wins
+        // Two-way tie up=left: diag=0-1=-1, up=6-1=5, left=6-1=5 -> up wins
         apply_and_check(A, G, 6, 6, 0,  5, ptr_up,
-            "Up vs left tie  up wins");
+            "Up vs left tie,  up wins");
 
-        // Two-way tie diag=up: diag=4+2=6, up=7-1=6, left=0-1=-1 → diag wins
+        // Two-way tie diag=up: diag=4+2=6, up=7-1=6, left=0-1=-1 -> diag wins
         apply_and_check(T, T, 0, 7, 4,  6, ptr_diag,
-            "Diag vs up tie  diag wins");
+            "Diag vs up tie,  diag wins");
 
-        // Two-way tie diag=left: diag=3+2=5, up=0-1=-1, left=6-1=5 → diag wins
+        // Two-way tie diag=left: diag=3+2=5, up=0-1=-1, left=6-1=5 -> diag wins
         apply_and_check(G, G, 6, 0, 3,  5, ptr_diag,
-            "Diag vs left tie  diag wins");
+            "Diag vs left tie,  diag wins");
 
         $display("");
 
@@ -297,11 +285,11 @@ module comp_unit_tb;
             "Near max 8-bit signed (127)");
 
         // Score exactly 1 (minimum positive)
-        // Mismatch: diag=2-1=1, up=0-1=-1, left=0-1=-1 → 1
+        // Mismatch: diag=2-1=1, up=0-1=-1, left=0-1=-1 -> 1
         apply_and_check(C, T, 0, 0, 2,  1, ptr_diag,
             "Score = 1 (minimum positive)");
 
-        // All paths exactly 0: diag=1+(-1)=0, up=1+(-1)=0, left=1+(-1)=0 → clamp
+        // All paths exactly 0: diag=1+(-1)=0, up=1+(-1)=0, left=1+(-1)=0 -> clamp
         apply_and_check(A, G, 1, 1, 1,  0, ptr_stp,
             "All paths = 0  clamp, STOP");
 
@@ -311,9 +299,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 8:  All 4 base combinations (match)
-        // ════════════════════════════════════════════
         $display(" Group 8: All base match combinations ");
 
         apply_and_check(A, A, 0, 0, 5,   7, ptr_diag, "A==A match");
@@ -323,12 +309,10 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 9:  All 4 base mismatch pairs (sample)
-        // ════════════════════════════════════════════
         $display(" Group 9: Base mismatch combinations ");
 
-        // diag=5-1=4, up=0-1=-1, left=0-1=-1 → 4
+        // diag=5-1=4, up=0-1=-1, left=0-1=-1 -> 4
         apply_and_check(A, C, 0, 0, 5,   4, ptr_diag, "A!=C mismatch");
         apply_and_check(A, G, 0, 0, 5,   4, ptr_diag, "A!=G mismatch");
         apply_and_check(A, T, 0, 0, 5,   4, ptr_diag, "A!=T mismatch");
@@ -338,46 +322,42 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 10: Multi-cycle sequence (simulated wavefront)
-        // ════════════════════════════════════════════
         $display(" Group 10: Sequential wavefront (A-C-G vs A-C-G) ");
 
         // Simulating what PE(0,0) then PE(0,1) then PE(0,2) would see
         // if query = ACG and ref = ACG, with left-edge H=0
 
-        // Step 1: PE(0,0): q=A, r=A, all H=0 → match → score=2
+        // Step 1: PE(0,0): q=A, r=A, all H=0 -> match -> score=2
         apply_and_check(A, A, 0, 0, 0,  2, ptr_diag,
             "Wavefront step 1: PE(0,0) A==A");
 
         // Step 2: PE(0,1): q=A, r=C, h_left=2 (from PE(0,0)), h_top=0, h_diag=0
-        // diag=0-1=-1, up=0-1=-1, left=2-1=1 → left=1
+        // diag=0-1=-1, up=0-1=-1, left=2-1=1 -> left=1
         apply_and_check(A, C, 2, 0, 0,  1, ptr_left,
             "Wavefront step 2: PE(0,1) A!=C, h_left=2");
 
         // Step 3: PE(1,0): q=C, r=A, h_left=0, h_top=2 (from PE(0,0)), h_diag=0
-        // diag=0-1=-1, up=2-1=1, left=0-1=-1 → up=1
+        // diag=0-1=-1, up=2-1=1, left=0-1=-1 -> up=1
         apply_and_check(C, A, 0, 2, 0,  1, ptr_up,
             "Wavefront step 3: PE(1,0) C!=A, h_top=2");
 
         // Step 4: PE(1,1): q=C, r=C, h_left=1, h_top=1, h_diag=2
-        // diag=2+2=4, up=1-1=0, left=1-1=0 → diag=4
+        // diag=2+2=4, up=1-1=0, left=1-1=0 -> diag=4
         apply_and_check(C, C, 1, 1, 2,  4, ptr_diag,
             "Wavefront step 4: PE(1,1) C==C, h_diag=2");
 
         // Step 5: PE(2,2): q=G, r=G, h_left=?, h_top=?, h_diag=4 (from PE(1,1))
-        // Let's say h_left=1, h_top=1, diag=4+2=6 → diag=6
+        // Let's say h_left=1, h_top=1, diag=4+2=6 -> diag=6
         apply_and_check(G, G, 1, 1, 4,  6, ptr_diag,
             "Wavefront step 5: PE(2,2) G==G, h_diag=4");
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 11: Passthrough integrity under varying inputs
-        // ════════════════════════════════════════════
         $display(" Group 11: Passthrough a_pass / b_pass ");
 
-        // Cycle through all 16 base pair combos, confirm passthrough
+        // Cycling through all 16 base pair combos, confirm passthrough
         pt_pass = 0;
         pt_fail = 0;
         for (i = 0; i < 4; i++) begin
@@ -404,12 +384,10 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 12: valid_in gating
-        // ════════════════════════════════════════════
         $display(" Group 12: valid_in gating ");
 
-        // First, do a normal computation to set score_out to a known value
+        // First, a normal computation to set score_out to a known value
         valid_in = 1;
         a_in = A; b_in = A; h_left_in = 0; h_top_in = 0; h_diag_in = 5;
         @(posedge clk); @(posedge clk); #1;
@@ -443,9 +421,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 13: h_diag_pass verification
-        // ════════════════════════════════════════════
         $display(" Group 13: h_diag_pass (diagonal relay) ");
 
         dp_pass = 0;
@@ -480,9 +456,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         // GROUP 14: valid_out propagation
-        // ════════════════════════════════════════════
         $display(" Group 14: valid_out follows valid_in ");
 
         valid_in = 1;
@@ -510,9 +484,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
         //  Summary
-        // ════════════════════════════════════════════
         if (fail_count == 0)
             $display("   ALL %0d TESTS PASSED", pass_count);
         else
