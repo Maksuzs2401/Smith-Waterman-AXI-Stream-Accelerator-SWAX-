@@ -22,12 +22,12 @@ module output_stage #(parameter N=`N)(
     logic [$clog2(done+1)-1:0] count;
     logic                      counting;
     
-    // PIPELINE STAGE 1: Row Extraction 
+    // Pipeline Stage 1: Row Extraction 
     logic signed [`score_width-1:0] pipe1_row [0:N-1];
     logic [$clog2(N)-1:0]           pipe1_row_idx;
     logic                           pipe1_valid;
 
-    // COMBINATIONAL BINARY TREE
+    // Combinational Binary Tree
     logic signed [`score_width-1:0] stg1_max [0:7]; logic [$clog2(N)-1:0] stg1_col [0:7];
     logic signed [`score_width-1:0] stg2_max [0:3]; logic [$clog2(N)-1:0] stg2_col [0:3];
     logic signed [`score_width-1:0] stg3_max [0:1]; logic [$clog2(N)-1:0] stg3_col [0:1];
@@ -75,13 +75,13 @@ module output_stage #(parameter N=`N)(
         end
     end
 
-    // PIPELINE STAGE 2: Tree Output Latch
+    // Pipeline Stage 2: Tree Output Latch
     logic signed [`score_width-1:0] pipe2_max;
     logic [$clog2(N)-1:0]           pipe2_col;
     logic [$clog2(N)-1:0]           pipe2_row_idx;
     logic                           pipe2_valid;
 
-    // PIPELINE STAGE 3: Running Max Calculation
+    //  Pipeline Stage 3: Running Max Calculation
     logic signed [`score_width-1:0] running_max;
     logic [$clog2(N)-1:0]           running_row;
     logic [$clog2(N)-1:0]           running_col;
@@ -104,7 +104,7 @@ module output_stage #(parameter N=`N)(
         end else begin
             score_clear <= 1'b0;
             
-            // Start Sequence
+            // Sequence Start
             if (start && !counting) begin
                 counting    <= 1'b1;
                 count       <= '0;
@@ -118,8 +118,8 @@ module output_stage #(parameter N=`N)(
             
             if (counting) begin
                 
-                // --- PIPELINE STAGE 1: Extract Row ---
-                // Separates the  multiplexer from the binary tree
+                // --- Pipeline Stage 1: Extract Row ---
+                // Separate the multiplexer from the binary tree
                 if (count < N) begin
                     for (int j = 0; j < N; j++) begin
                         pipe1_row[j] <= pe_out[count][j];
@@ -130,8 +130,8 @@ module output_stage #(parameter N=`N)(
                     pipe1_valid   <= 1'b0;
                 end
 
-                // --- PIPELINE STAGE 2: Latch Tree Output ---
-                // Separates the binary tree from the running max comparison
+                // ---  Pipeline Stage 2: Latch Tree Output ---
+                // Separating the binary tree from the running max comparison
                 if (pipe1_valid) begin
                     pipe2_max     <= tree_max;
                     pipe2_col     <= tree_max_col;
@@ -141,8 +141,8 @@ module output_stage #(parameter N=`N)(
                     pipe2_valid   <= 1'b0;
                 end
 
-                // --- PIPELINE STAGE 3: Running Max Check ---
-                // Compares the tree output against the running max
+                // --- Pipeline Stage 3: Running Max Check ---
+                // Comparing the tree output against the running max
                 if (pipe2_valid) begin
                     if (pipe2_max > running_max) begin
                         running_max <= pipe2_max;
