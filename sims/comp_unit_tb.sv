@@ -66,7 +66,7 @@ module comp_unit_tb;
     int pass_count;
     int fail_count;
 
-    // ─ Loop / scratch variables (module scope for simulator compat) ─
+    // ─ Loop variables ─
     integer i, j;
     int pt_pass, pt_fail;
     int dp_pass, dp_fail;
@@ -96,7 +96,7 @@ module comp_unit_tb;
         @(posedge clk);  
         #1;               // small delta for output settle
 
-        // Check score
+        // Checking score
         if (score_out !== exp_score || ptr_out !== exp_ptr) begin
             $display("FAIL  #%0d  %-40s | a=%s b=%s | H_l=%0d H_t=%0d H_d=%0d | got score=%0d ptr=%s | exp score=%0d ptr=%s",
                 test_num, test_name,
@@ -142,7 +142,7 @@ module comp_unit_tb;
         $display("match=%0d  mismatch=%0d  gap=%0d", `match, `mismatch, `gap);
         $display("");
 
-        // GROUP 1:  Reset validation
+        // Group 1:  Reset validation
         $display(" Group 1: Reset behaviour ");
 
         // Checking outputs while STILL in reset (rst_n = 0)
@@ -179,7 +179,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 2:  Zero clamping (all paths ≤ 0 -> H=0)
+        // Group 2:  Zero clamping (all paths ≤ 0 -> H=0)
         $display(" Group 2: Zero clamping ");
 
         // All neighbours = 0, mismatch -> diag=-1, up=-1, left=-1 → 0
@@ -200,9 +200,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
-        // GROUP 3:  Diagonal path dominance
-        // ════════════════════════════════════════════
+        // Group 3:  Diagonal path dominance
         $display(" Group 3: Diagonal path ");
 
         // Match: diag=10+2=12, up=0-1=-1, left=0-1=-1 -> diag
@@ -220,7 +218,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 4:  Up path dominance
+        // Group 4:  Up path dominance
         $display(" Group 4: Up (deletion) path ");
 
         // Mismatch: diag=0-1=-1, up=10-1=9, left=0-1=-1 -> up
@@ -237,7 +235,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 5:  Left path dominance
+        // Group 5:  Left path dominance
         $display(" Group 5: Left (insertion) path ");
 
         // Mismatch: diag=0-1=-1, up=0-1=-1, left=10-1=9 -> left
@@ -254,7 +252,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 6:  Tie-breaking (priority: diag > up > left)
+        // Group 6:  Tie-breaking (priority: diag > up > left)
         $display(" Group 6: Tie-breaking priority ");
 
         // Three-way tie: match diag=3+2=5, up=6-1=5, left=6-1=5 -> diag wins
@@ -275,9 +273,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // ════════════════════════════════════════════
-        // GROUP 7:  Boundary score values
-        // ════════════════════════════════════════════
+        // Group 7:  Boundary score values
         $display(" Group 7: Score edge cases ");
 
         // Maximum positive accumulation: diag=125+2=127 (near max signed 8-bit)
@@ -299,7 +295,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 8:  All 4 base combinations (match)
+        // Group 8:  All 4 base combinations (match)
         $display(" Group 8: All base match combinations ");
 
         apply_and_check(A, A, 0, 0, 5,   7, ptr_diag, "A==A match");
@@ -309,7 +305,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 9:  All 4 base mismatch pairs (sample)
+        // Group 9:  All 4 base mismatch pairs (sample)
         $display(" Group 9: Base mismatch combinations ");
 
         // diag=5-1=4, up=0-1=-1, left=0-1=-1 -> 4
@@ -322,7 +318,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 10: Multi-cycle sequence (simulated wavefront)
+        // Group 10: Multi-cycle sequence
         $display(" Group 10: Sequential wavefront (A-C-G vs A-C-G) ");
 
         // Simulating what PE(0,0) then PE(0,1) then PE(0,2) would see
@@ -354,10 +350,10 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 11: Passthrough integrity under varying inputs
+        // Group 11: Passthrough integrity under varying inputs
         $display(" Group 11: Passthrough a_pass / b_pass ");
 
-        // Cycling through all 16 base pair combos, confirm passthrough
+        // Cycling through all 16 base pair combos, confirming passthrough
         pt_pass = 0;
         pt_fail = 0;
         for (i = 0; i < 4; i++) begin
@@ -384,7 +380,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 12: valid_in gating
+        // Group 12: valid_in gating
         $display(" Group 12: valid_in gating ");
 
         // First, a normal computation to set score_out to a known value
@@ -421,7 +417,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 13: h_diag_pass verification
+        // Group 13: h_diag_pass verification
         $display(" Group 13: h_diag_pass (diagonal relay) ");
 
         dp_pass = 0;
@@ -456,7 +452,7 @@ module comp_unit_tb;
 
         $display("");
 
-        // GROUP 14: valid_out propagation
+        // Group 14: valid_out propagation
         $display(" Group 14: valid_out follows valid_in ");
 
         valid_in = 1;
@@ -484,7 +480,6 @@ module comp_unit_tb;
 
         $display("");
 
-        //  Summary
         if (fail_count == 0)
             $display("   ALL %0d TESTS PASSED", pass_count);
         else
