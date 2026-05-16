@@ -3,13 +3,13 @@
 
 module comp_unit_tb;
 
-    // ─ Clock & reset ─
+    // - Clock & reset -
     localparam CLK_PERIOD = 10;
     logic clk = 0;
     logic rst_n;
     always #(CLK_PERIOD/2) clk = ~clk;
 
-    // ─ DUT signals ─
+    // - DUT signals -
     logic        [`data_width-1:0]  a_in, b_in;
     logic signed [`score_width-1:0] h_left_in, h_top_in, h_diag_in;
     logic signed [`score_width-1:0] score_out;
@@ -19,7 +19,7 @@ module comp_unit_tb;
     logic                           valid_in;
     logic                           valid_out;
 
-    // ─ DUT ─
+    // - DUT -
     comp_unit dut (
         .clk        (clk),
         .rst_n      (rst_n),
@@ -37,7 +37,7 @@ module comp_unit_tb;
         .valid_out  (valid_out)
     );
 
-    // ─ DNA base encoding ─
+    // - DNA base encoding -
     localparam logic [1:0] A = 2'b00,
                            C = 2'b01,
                            G = 2'b10,
@@ -61,18 +61,18 @@ module comp_unit_tb;
         endcase
     endfunction
 
-    // ─ Scorekeeping ─
+    // - Scorekeeping -
     int test_num;
     int pass_count;
     int fail_count;
 
-    // ─ Loop variables ─
+    // - loop variables -
     integer i, j;
     int pt_pass, pt_fail;
     int dp_pass, dp_fail;
     logic signed [`score_width-1:0] saved_score;
 
-    // ─ Apply inputs and check after 1 clock ─
+    // - Apply inputs and check after 1 clock - 
     task automatic apply_and_check(
         input logic [1:0]              t_a_in,
         input logic [1:0]              t_b_in,
@@ -119,12 +119,12 @@ module comp_unit_tb;
         end
     endtask
 
-    // ─ Main test sequence ─
+    // - Main test sequence -
     initial begin
         $dumpfile("comp_unit_tb.vcd");
         $dumpvars(0, comp_unit_tb);
 
-        // ─ Reset ─
+        // - Reset -
         test_num   = 0;
         pass_count = 0;
         fail_count = 0;
