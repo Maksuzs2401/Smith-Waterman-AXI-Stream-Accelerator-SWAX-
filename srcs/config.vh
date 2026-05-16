@@ -1,6 +1,7 @@
 `define N           16
 `define data_width  2
 `define score_width 8
+// Reward and Penalties
 `define match       8'sd2
 `define mismatch   -8'sd1
 `define gap        -8'sd1
