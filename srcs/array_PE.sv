@@ -52,8 +52,8 @@ module array_PE #(parameter N = `N)(
                     .ptr_out  (pe_ptr[i][j])
                 );
                 
-                assign H_left[i][j+1] = pe_score[i][j];   // → right neighbor
-                assign H_top[i+1][j] = pe_score[i][j];   // ↓ below neighbor
+                assign H_left[i][j+1] = pe_score[i][j];   // -> right neighbor
+                assign H_top[i+1][j] = pe_score[i][j];   // below neighbor
             end
         end
      endgenerate     
