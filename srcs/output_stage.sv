@@ -17,21 +17,17 @@ module output_stage #(parameter N=`N)(
     output logic [$clog2(N)-1:0]          max_col
 );
 
-    // Increased 'done' to N+3 to allow our 3-stage pipeline to flush completely
+    // N+3 to allow 3-stage pipeline to flush
     localparam done = N+3;
     logic [$clog2(done+1)-1:0] count;
     logic                      counting;
     
-    // ==========================================
-    // PIPELINE STAGE 1: Row Extraction (The Mux)
-    // ==========================================
+    // PIPELINE STAGE 1: Row Extraction 
     logic signed [`score_width-1:0] pipe1_row [0:N-1];
     logic [$clog2(N)-1:0]           pipe1_row_idx;
     logic                           pipe1_valid;
 
-    // ==========================================
     // COMBINATIONAL BINARY TREE
-    // ==========================================
     logic signed [`score_width-1:0] stg1_max [0:7]; logic [$clog2(N)-1:0] stg1_col [0:7];
     logic signed [`score_width-1:0] stg2_max [0:3]; logic [$clog2(N)-1:0] stg2_col [0:3];
     logic signed [`score_width-1:0] stg3_max [0:1]; logic [$clog2(N)-1:0] stg3_col [0:1];
@@ -44,7 +40,7 @@ module output_stage #(parameter N=`N)(
         for(int i=0; i<2; i++) begin stg3_max[i] = '0; stg3_col[i] = '0; end
         tree_max = '0; tree_max_col = '0;
 
-        // Stage 1: 16 elements down to 8
+        // Stage 1:
         for (int i = 0; i < 8; i++) begin
             if (pipe1_row[2*i] > pipe1_row[2*i+1]) begin
                 stg1_max[i] = pipe1_row[2*i]; stg1_col[i] = (2*i);
@@ -79,17 +75,13 @@ module output_stage #(parameter N=`N)(
         end
     end
 
-    // ==========================================
     // PIPELINE STAGE 2: Tree Output Latch
-    // ==========================================
     logic signed [`score_width-1:0] pipe2_max;
     logic [$clog2(N)-1:0]           pipe2_col;
     logic [$clog2(N)-1:0]           pipe2_row_idx;
     logic                           pipe2_valid;
 
-    // ==========================================
     // PIPELINE STAGE 3: Running Max Calculation
-    // ==========================================
     logic signed [`score_width-1:0] running_max;
     logic [$clog2(N)-1:0]           running_row;
     logic [$clog2(N)-1:0]           running_col;
@@ -112,7 +104,7 @@ module output_stage #(parameter N=`N)(
         end else begin
             score_clear <= 1'b0;
             
-            // Start sequence
+            // Start Sequence
             if (start && !counting) begin
                 counting    <= 1'b1;
                 count       <= '0;
@@ -127,7 +119,7 @@ module output_stage #(parameter N=`N)(
             if (counting) begin
                 
                 // --- PIPELINE STAGE 1: Extract Row ---
-                // This separates the massive multiplexer from the binary tree
+                // Separates the  multiplexer from the binary tree
                 if (count < N) begin
                     for (int j = 0; j < N; j++) begin
                         pipe1_row[j] <= pe_out[count][j];
@@ -139,7 +131,7 @@ module output_stage #(parameter N=`N)(
                 end
 
                 // --- PIPELINE STAGE 2: Latch Tree Output ---
-                // This separates the binary tree from the running max comparison
+                // Separates the binary tree from the running max comparison
                 if (pipe1_valid) begin
                     pipe2_max     <= tree_max;
                     pipe2_col     <= tree_max_col;
@@ -150,7 +142,7 @@ module output_stage #(parameter N=`N)(
                 end
 
                 // --- PIPELINE STAGE 3: Running Max Check ---
-                // Compares the safely isolated tree output against the running max
+                // Compares the tree output against the running max
                 if (pipe2_valid) begin
                     if (pipe2_max > running_max) begin
                         running_max <= pipe2_max;
@@ -159,13 +151,11 @@ module output_stage #(parameter N=`N)(
                     end
                 end
 
-                // --- DONE LOGIC ---
                 if (count == done) begin
                     counting    <= 1'b0;
                     res_valid   <= 1'b1;
                     score_clear <= 1'b1;
                     
-                    // Latch the matrix out
                     for (int i = 0; i < N; i++) begin
                         for (int j = 0; j < N; j++) begin
                             result[i][j]  <= pe_out[i][j];
