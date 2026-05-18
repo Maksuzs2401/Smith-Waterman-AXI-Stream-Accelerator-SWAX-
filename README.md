@@ -99,6 +99,7 @@ Query:  A  C  A  T
 ```
 
 ## Hardware Architecture: 
+<img width="1121" height="542" alt="micro_arch_SWAX" src="https://github.com/user-attachments/assets/5c764090-4c39-46d8-b6d4-37e16c1971fe" />
 > To learn more about the underlying hardware architecture, visit my [2D Systolic Array repository](https://github.com/Maksuzs2401/2D-Systolic-Array-TPU).  
 
 ### Design Decisions
