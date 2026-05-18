@@ -11,6 +11,7 @@ A 16×16 systolic array accelerator for local DNA sequence alignment, implementi
   - [Latency Breakdown](#latency-breakdown)
   - [Throughput (GCUPS)](#throughput-gcups)
   - [Resource Utilization](#resource-utilization)
+  - [Timing Summary](#timing-summary)
 - [Theory](#theory)
   - [Example](#example)
 - [Architecture](#architecture)
@@ -51,9 +52,23 @@ F_clk = 100 MHz
 | Block RAM      | 0      | 144       | 0.00%       |
 | DSPs           | 0      | 576       | 0.00%       |
 | Bonded IOB     | 216    | 228       | 94.74%      |
-| BUFGCE         | 3      | 84        | 3.57%       |  
+| BUFGCE         | 3      | 84        | 3.57%       |
 
 The wide-bus AXI interface trades pin count for load latency — both sequences are loaded in a single cycle through a 64-bit input bus rather than being serialized over multiple cycles. Hence, resulting in a 94.7% I/O. 
+
+
+### Timing Summary
+| Category | Metric | Value |
+|----------|--------|-------|
+| **Setup** | Worst Negative Slack (WNS) | 1.353 ns |
+| | Total Negative Slack (TNS) | 0.000 ns |
+| | Failing Endpoints | 0 / 19,802 |
+| **Hold** | Worst Hold Slack (WHS) | 0.018 ns |
+| | Total Hold Slack (THS) | 0.000 ns |
+| | Failing Endpoints | 0 / 19,802 |
+| **Pulse Width** | Worst Pulse Width Slack (WPWS) | 4.725 ns |
+| | Total Pulse Width Negative Slack (TPWS) | 0.000 ns |
+| | Failing Endpoints | 0 / 9,502 |
 
 --- 
 
