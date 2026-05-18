@@ -7,7 +7,7 @@ module array_PE #(parameter N = `N)(
     input  logic signed [`data_width-1:0]  a_in     [0:N-1],
     input  logic signed [`data_width-1:0]  b_in     [0:N-1],
     input  logic                           valid_in [0:N-1],
-    
+    input  logic                           score_clear,
     output logic signed [`score_width-1:0] pe_score[0:N-1][0:N-1],
     output direction_t                     pe_ptr  [0:N-1][0:N-1]
      );
@@ -38,6 +38,7 @@ module array_PE #(parameter N = `N)(
                 comp_unit pe_inst(
                     .clk(clk),.rst_n(rst_n),
                     .valid_in(v_wire[i][j]),
+                    .score_clear(score_clear),
                     .a_in(a_wire[i][j]),
                     .a_pass(a_wire[i][j+1]),
                     .b_in(b_wire[i][j]),
