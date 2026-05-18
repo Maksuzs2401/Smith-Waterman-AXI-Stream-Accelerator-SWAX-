@@ -99,13 +99,13 @@ simultaneously and drastically reducing execution time.
 
 # Example: 
 Ref Sequence:   A C G T
-Query Sequency: A C A T
+Query Sequenc: A C A T
 
 ## Data Loading:
 <img width="466" height="334" alt="Untitled Diagram" src="https://github.com/user-attachments/assets/0cb187ec-8629-4003-a67b-a65b248f10ad" />
 
-Highest Score Yeilding Cell: H(3,3) = 5  
-Back tracing path:** (3,3) -> (2,2) -> (1,1) -> (0,0) -> STOP  **
+Highest Score Yielding Cell: H(3,3) = 5  
+Back tracing path: **(3,3) -> (2,2) -> (1,1) -> (0,0) -> STOP**
 
 ```text
 Ref:    A  C  G  T
