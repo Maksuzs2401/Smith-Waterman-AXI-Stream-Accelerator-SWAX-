@@ -173,5 +173,9 @@ next_h     = max(h_diag + sub_score, h_top + gap, h_left + gap, 0)
 - **Out:** `m_axis_tdata[127:0]` → 16 scores × 8 bits/row
 - **Score shortcut:** dedicated `max_score`/`max_row`/`max_col` ports — read optimal score without scanning the matrix
 
-
+---
+## Chip Floorplan
+<p align ="center">
+<img width="499" height="579" alt="image" src="https://github.com/user-attachments/assets/5495e008-efaa-439b-8d50-968b8decd9ba" />
+</p>
 
