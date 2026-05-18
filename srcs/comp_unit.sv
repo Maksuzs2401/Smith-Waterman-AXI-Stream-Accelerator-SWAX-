@@ -11,6 +11,7 @@ module comp_unit(
     input  logic signed [`score_width-1:0] h_left_in,
     input  logic signed [`score_width-1:0] h_top_in,
     input  logic signed [`score_width-1:0] h_diag_in,
+    input  logic                           score_clear, 
     output logic signed [`score_width-1:0] score_out,
     output logic        [`data_width-1:0]  a_pass,
     output logic        [`data_width-1:0]  b_pass,
@@ -58,7 +59,12 @@ module comp_unit(
             a_pass <= a_in;
             b_pass <= b_in;
             valid_out <= valid_in;
-            if(valid_in)begin
+            
+            if (score_clear) begin
+            score_out   <= '0;
+            ptr_out     <= ptr_stp;
+            h_diag_pass <= '0;
+            end if(valid_in)begin
                 score_out <= next_h;
                 ptr_out <= next_ptr;
                 h_diag_pass <= h_left_in;
