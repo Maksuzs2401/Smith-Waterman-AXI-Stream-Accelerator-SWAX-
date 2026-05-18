@@ -46,6 +46,7 @@ module top_wrapper #(parameter N = `N)(
     array_PE #(.N(N)) array_inst (
         .clk(clk), .rst_n(rst_n),
         .a_in(a_row), .b_in(b_col), .valid_in(valid_out),
+        .score_clear(score_clear_sig),
         .pe_score(pe_out),   
         .pe_ptr(pe_ptr)      
     );
